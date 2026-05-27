@@ -1,0 +1,545 @@
+/* ═══════════════════════════════════════════════
+   ALIEN EXPLORER VR — style.css
+   Estética: Retro-futurista alienígena
+   ═══════════════════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap');
+
+/* ── Reset ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    margin: 0;
+    overflow: hidden;
+    background: #000;
+    font-family: 'Rajdhani', sans-serif;
+    cursor: crosshair;
+}
+canvas { display: block; }
+
+/* ════════════════════════════════════════════
+   PORTADA / OVERLAY
+════════════════════════════════════════════ */
+#overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 30;
+    overflow-y: auto;
+    background: radial-gradient(ellipse at center, #030d1a 0%, #000000 80%);
+}
+
+/* Fondo de estrellas animadas */
+.stars-bg {
+    position: fixed;
+    inset: 0;
+    background-image:
+        radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,0.7) 0%, transparent 100%),
+        radial-gradient(1px 1px at 30% 60%, rgba(0,255,255,0.5) 0%, transparent 100%),
+        radial-gradient(1px 1px at 50% 10%, rgba(255,255,255,0.6) 0%, transparent 100%),
+        radial-gradient(1px 1px at 70% 40%, rgba(136,0,255,0.5) 0%, transparent 100%),
+        radial-gradient(1px 1px at 85% 75%, rgba(255,255,255,0.7) 0%, transparent 100%),
+        radial-gradient(1px 1px at 20% 90%, rgba(0,200,255,0.4) 0%, transparent 100%),
+        radial-gradient(2px 2px at 60% 80%, rgba(255,255,255,0.3) 0%, transparent 100%);
+    pointer-events: none;
+    animation: twinkle 6s ease-in-out infinite alternate;
+}
+
+@keyframes twinkle {
+    0%   { opacity: 0.6; }
+    100% { opacity: 1;   }
+}
+
+/* ── Nebulosa decorativa ── */
+#overlay::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+        radial-gradient(ellipse 60% 40% at 20% 30%, rgba(0,80,180,0.15) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 60% at 80% 70%, rgba(100,0,200,0.12) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 30% at 60% 10%, rgba(0,180,150,0.08) 0%, transparent 70%);
+    pointer-events: none;
+    animation: nebula 12s ease-in-out infinite alternate;
+}
+
+@keyframes nebula {
+    0%   { transform: scale(1)    rotate(0deg); }
+    100% { transform: scale(1.05) rotate(2deg); }
+}
+
+.overlay-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 32px;
+    max-width: 900px;
+    width: 90%;
+    padding: 40px 20px 60px;
+}
+
+/* ── Título ── */
+.title-block {
+    position: relative;
+    text-align: center;
+}
+
+.title-glow-ring {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 340px;
+    height: 340px;
+    border-radius: 50%;
+    border: 2px solid rgba(0,255,255,0.15);
+    box-shadow:
+        0 0 40px rgba(0,255,255,0.08),
+        inset 0 0 80px rgba(0,255,255,0.05);
+    animation: pulse-ring 3s ease-in-out infinite;
+    pointer-events: none;
+}
+
+@keyframes pulse-ring {
+    0%, 100% { transform: translate(-50%, -50%) scale(1);    opacity: 0.6; }
+    50%       { transform: translate(-50%, -50%) scale(1.05); opacity: 1;   }
+}
+
+.alien-icon {
+    font-size: 72px;
+    filter: drop-shadow(0 0 20px rgba(0,255,100,0.8));
+    animation: float 3.5s ease-in-out infinite;
+    display: block;
+    margin-bottom: 8px;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50%       { transform: translateY(-12px); }
+}
+
+h1 {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(52px, 8vw, 90px);
+    font-weight: 900;
+    letter-spacing: 10px;
+    line-height: 1;
+    color: transparent;
+    background: linear-gradient(135deg, #00ffcc 0%, #00aaff 50%, #8800ff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    text-shadow: none;
+    filter: drop-shadow(0 0 30px rgba(0,255,200,0.5));
+    animation: title-glow 4s ease-in-out infinite alternate;
+}
+
+@keyframes title-glow {
+    from { filter: drop-shadow(0 0 20px rgba(0,255,200,0.4)); }
+    to   { filter: drop-shadow(0 0 45px rgba(0,200,255,0.8)) drop-shadow(0 0 15px rgba(136,0,255,0.5)); }
+}
+
+.subtitle {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 16px;
+    letter-spacing: 6px;
+    color: #4cc9f0;
+    text-transform: uppercase;
+    margin-top: 12px;
+    opacity: 0.9;
+}
+
+.title-line {
+    width: 200px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #00ffcc, transparent);
+    margin: 18px auto 0;
+    animation: scan 2s linear infinite;
+}
+@keyframes scan {
+    0%   { background-position: -200px; }
+    100% { background-position: 200px; }
+}
+
+/* ── Instrucciones ── */
+.instructions-block {
+    width: 100%;
+    background: rgba(0,255,200,0.03);
+    border: 1px solid rgba(0,255,200,0.2);
+    border-radius: 4px;
+    padding: 24px 28px;
+    position: relative;
+    overflow: hidden;
+}
+
+.instructions-block::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #00ffcc, transparent);
+    animation: slide 3s linear infinite;
+}
+@keyframes slide {
+    0%   { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+}
+
+.instructions-block h2,
+.team-block h2 {
+    font-family: 'Orbitron', monospace;
+    font-size: 14px;
+    color: #00ffcc;
+    letter-spacing: 4px;
+    margin-bottom: 18px;
+    text-transform: uppercase;
+}
+
+.instructions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+}
+
+.inst-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: rgba(0,0,0,0.4);
+    border: 1px solid rgba(0,200,255,0.15);
+    border-radius: 4px;
+    padding: 14px;
+    transition: border-color 0.3s, background 0.3s;
+}
+.inst-card:hover {
+    border-color: rgba(0,255,200,0.5);
+    background: rgba(0,255,200,0.06);
+}
+
+.inst-icon { font-size: 28px; flex-shrink: 0; margin-top: 2px; }
+
+.inst-card strong {
+    display: block;
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    color: #00ffcc;
+    letter-spacing: 2px;
+    margin-bottom: 4px;
+}
+.inst-card p {
+    font-size: 13px;
+    color: rgba(255,255,255,0.7);
+    line-height: 1.5;
+}
+
+/* ── Equipo ── */
+.team-block {
+    width: 100%;
+    text-align: center;
+}
+
+.team-cards {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.team-card {
+    background: rgba(0,0,0,0.5);
+    border: 1px solid rgba(136,0,255,0.4);
+    border-radius: 4px;
+    padding: 20px 30px;
+    min-width: 220px;
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+.team-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 30px rgba(136,0,255,0.3);
+    border-color: rgba(136,0,255,0.8);
+}
+
+.team-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #8800ff, #0044ff);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Orbitron', monospace;
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff;
+    margin: 0 auto 12px;
+    box-shadow: 0 0 20px rgba(136,0,255,0.5);
+}
+
+.team-name {
+    font-size: 15px;
+    color: #fff;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+.team-id {
+    font-family: 'Orbitron', monospace;
+    font-size: 12px;
+    color: #8866ff;
+    letter-spacing: 2px;
+}
+
+/* ── Botones ── */
+.btn-row {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.btn-primary, .btn-vr {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 44px;
+    font-family: 'Orbitron', monospace;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-primary {
+    background: transparent;
+    color: #00ffcc;
+    border: 2px solid #00ffcc;
+    text-transform: uppercase;
+}
+.btn-primary::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #00ffcc;
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+    z-index: -1;
+}
+.btn-primary:hover::before { transform: translateX(0); }
+.btn-primary:hover { color: #000; box-shadow: 0 0 40px rgba(0,255,200,0.6); }
+
+.btn-vr {
+    background: transparent;
+    color: #8800ff;
+    border: 2px solid #8800ff;
+    text-transform: uppercase;
+}
+.btn-vr:hover {
+    background: #8800ff;
+    color: #fff;
+    box-shadow: 0 0 40px rgba(136,0,255,0.6);
+}
+
+.btn-icon { font-size: 20px; }
+
+/* ── VR Status ── */
+.vr-status {
+    font-size: 13px;
+    letter-spacing: 1px;
+    font-family: 'Rajdhani', sans-serif;
+    opacity: 0.8;
+}
+.vr-status.ok   { color: #00ff88; }
+.vr-status.warn { color: #ffaa00; }
+
+/* ════════════════════════════════════════════
+   HUD EN JUEGO
+════════════════════════════════════════════ */
+#gameUI {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 10;
+    font-family: 'Orbitron', monospace;
+}
+
+#scoreBoard {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    color: #ffdd00;
+    font-size: 22px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(0,0,0,0.55);
+    padding: 10px 18px;
+    border: 1px solid rgba(255,220,0,0.4);
+    border-radius: 4px;
+    text-shadow: 0 0 15px rgba(255,220,0,0.8);
+    backdrop-filter: blur(6px);
+}
+.hud-icon { font-size: 26px; }
+
+#timerBoard {
+    position: absolute;
+    top: 20px;
+    left: 230px;
+    color: #ffffff;
+    font-size: 20px;
+    background: rgba(0,0,0,0.55);
+    padding: 10px 18px;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 4px;
+    backdrop-filter: blur(6px);
+}
+
+/* ── Minimapa ── */
+#minimap {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 160px;
+    height: 160px;
+    background: rgba(0,5,20,0.75);
+    border: 2px solid #00ffff;
+    border-radius: 4px;
+    overflow: hidden;
+    backdrop-filter: blur(4px);
+    box-shadow: 0 0 20px rgba(0,255,255,0.3), inset 0 0 30px rgba(0,0,30,0.8);
+}
+
+.minimap-label {
+    position: absolute;
+    bottom: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: rgba(0,255,255,0.5);
+}
+
+/* Líneas de cuadrícula del radar */
+#minimap::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(rgba(0,255,255,0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,255,255,0.06) 1px, transparent 1px);
+    background-size: 32px 32px;
+}
+
+/* Círculo de radar */
+#minimap::after {
+    content: '';
+    position: absolute;
+    inset: 10%;
+    border-radius: 50%;
+    border: 1px solid rgba(0,255,255,0.15);
+}
+
+#playerMarker {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: #ffffff;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 5;
+    box-shadow: 0 0 8px #fff;
+}
+
+/* ── Crosshair ── */
+#crosshair {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 20px;
+    height: 20px;
+    pointer-events: none;
+}
+#crosshair::before,
+#crosshair::after {
+    content: '';
+    position: absolute;
+    background: rgba(0,255,200,0.7);
+    border-radius: 2px;
+}
+#crosshair::before {
+    width: 2px;
+    height: 20px;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+}
+#crosshair::after {
+    width: 20px;
+    height: 2px;
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+}
+
+/* ── Botón VR en juego ── */
+#vr-hud-btn {
+    position: absolute;
+    bottom: 24px;
+    right: 24px;
+    pointer-events: all;
+}
+#enter-vr-ingame {
+    font-family: 'Orbitron', monospace;
+    font-size: 14px;
+    padding: 12px 22px;
+    background: transparent;
+    color: #8800ff;
+    border: 2px solid #8800ff;
+    cursor: pointer;
+    letter-spacing: 2px;
+    transition: all 0.3s;
+}
+#enter-vr-ingame:hover {
+    background: #8800ff;
+    color: #fff;
+    box-shadow: 0 0 20px rgba(136,0,255,0.6);
+}
+
+/* ════════════════════════════════════════════
+   MENSAJE CENTRAL (win/lose)
+════════════════════════════════════════════ */
+#centerMsg {
+    display: none;
+    position: absolute;
+    inset: 0;
+    justify-content: center;
+    align-items: center;
+    z-index: 25;
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 900;
+    text-align: center;
+    line-height: 1.4;
+    letter-spacing: 4px;
+    text-shadow: 0 0 40px currentColor;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(8px);
+    animation: msg-fade 0.5s ease forwards;
+}
+@keyframes msg-fade {
+    from { opacity: 0; transform: scale(0.85); }
+    to   { opacity: 1; transform: scale(1); }
+}
+
+/* ════════════════════════════════════════════
+   SCROLL PERSONALIZADO
+════════════════════════════════════════════ */
+#overlay::-webkit-scrollbar { width: 4px; }
+#overlay::-webkit-scrollbar-track { background: transparent; }
+#overlay::-webkit-scrollbar-thumb { background: rgba(0,255,200,0.3); border-radius: 2px; }

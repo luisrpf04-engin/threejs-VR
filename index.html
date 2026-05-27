@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Permite que el Quest Browser conecte el AudioContext al visor -->
+    <meta http-equiv="Feature-Policy" content="xr-spatial-tracking 'self'; microphone 'none'">
+    <title>Alien Explorer VR - First Person</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #000;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        /* ── START MENU ─────────────────────────────────────────── */
+        #start-menu {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            background: linear-gradient(135deg, #050505 0%, #0a1911 100%);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #00ff00;
+            text-align: center;
+            transition: opacity 0.5s ease;
+        }
+
+        .title {
+            font-size: 4rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 15px #00ff00;
+            letter-spacing: 5px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #88ff88;
+            margin-bottom: 40px;
+            max-width: 600px;
+            line-height: 1.5;
+        }
+
+        .controls-box {
+            background: rgba(0, 255, 0, 0.05);
+            border: 1px solid #00ff00;
+            padding: 20px 40px;
+            margin-bottom: 40px;
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.2);
+        }
+
+        .controls-box h2 {
+            margin-top: 0;
+            font-size: 1.5rem;
+            text-decoration: underline;
+        }
+
+        .controls-list {
+            list-style: none;
+            padding: 0;
+            text-align: left;
+            font-size: 1.1rem;
+        }
+
+        .controls-list li { margin-bottom: 10px; }
+
+        .start-btn {
+            background: transparent;
+            color: #00ff00;
+            border: 2px solid #00ff00;
+            padding: 15px 40px;
+            font-size: 1.5rem;
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .start-btn:hover {
+            background: #00ff00;
+            color: #000;
+            box-shadow: 0 0 25px rgba(0, 255, 0, 0.8);
+        }
+
+        /* ── GAME OVER SCREEN ───────────────────────────────────── */
+        #game-over-screen {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            background: rgba(0, 0, 0, 0.88);
+            z-index: 2000;
+            display: none;              /* shown via JS */
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #ff2222;
+            text-align: center;
+            font-family: 'Courier New', Courier, monospace;
+            animation: fadeIn 0.8s ease forwards;
+        }
+
+        #game-over-screen.visible {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.96); }
+            to   { opacity: 1; transform: scale(1); }
+        }
+
+        .go-title {
+            font-size: 5rem;
+            letter-spacing: 8px;
+            text-shadow: 0 0 30px #ff2222, 0 0 60px #ff000066;
+            margin-bottom: 12px;
+            animation: flicker 2.5s infinite;
+        }
+
+        @keyframes flicker {
+            0%, 95%, 100% { opacity: 1; }
+            96%            { opacity: 0.7; }
+            97%            { opacity: 1; }
+            98%            { opacity: 0.5; }
+        }
+
+        .go-subtitle {
+            font-size: 1.1rem;
+            color: #ff8888;
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+
+        .go-score-box {
+            border: 1px solid rgba(255, 34, 34, 0.45);
+            padding: 20px 50px;
+            margin-bottom: 40px;
+            box-shadow: 0 0 12px rgba(255, 34, 34, 0.2);
+        }
+
+        .go-score-label {
+            font-size: 0.85rem;
+            color: #ff6666;
+            margin-bottom: 8px;
+            letter-spacing: 2px;
+        }
+
+        .go-score-value {
+            font-size: 3rem;
+            color: #ff2222;
+        }
+
+        .retry-btn {
+            background: transparent;
+            color: #ff2222;
+            border: 2px solid #ff2222;
+            padding: 14px 44px;
+            font-size: 1.4rem;
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+            cursor: pointer;
+            letter-spacing: 3px;
+            box-shadow: 0 0 12px rgba(255, 34, 34, 0.35);
+            transition: all 0.3s ease;
+        }
+
+        .retry-btn:hover {
+            background: #ff2222;
+            color: #000;
+            box-shadow: 0 0 25px rgba(255, 34, 34, 0.8);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ── START MENU ───────────────────────────────────────────── -->
+    <div id="start-menu">
+        <h1 class="title">ALIEN EXPLORER VR</h1>
+        <p class="subtitle">
+            Aterrizaje completado. Tu misión es recolectar 5 muestras interestelares
+            de alto valor energético. Tienes 60 segundos de soporte vital.
+            Evita chocar con las estructuras alienígenas.
+        </p>
+
+        <div class="controls-box">
+            <h2>CONTROLES DEL TRAJE (QUEST 3)</h2>
+            <ul class="controls-list">
+                <li><strong>Joystick Izq:</strong> Caminar hacia donde miras.</li>
+                <li><strong>Joystick Der:</strong> Girar el cuerpo (cámara).</li>
+                <li><strong>Botón A/X o Gatillo:</strong> Salto vertical.</li>
+                <li><strong>Mover rápido Joystick Arriba:</strong> Activar Turbo (Boost).</li>
+            </ul>
+        </div>
+
+        <button id="btn-iniciar" class="start-btn">INICIAR MISIÓN</button>
+    </div>
+
+    <!-- ── GAME OVER SCREEN ─────────────────────────────────────── -->
+    <!--
+        Se muestra cuando el tiempo llega a 0.
+        El JS dispara: window.dispatchEvent(new CustomEvent('gameover', { detail: { score } }))
+    -->
+    <div id="game-over-screen" role="dialog" aria-modal="true" aria-label="Game Over">
+        <div class="go-title">GAME OVER</div>
+        <p class="go-subtitle">
+            Soporte vital agotado.<br>
+            La misión ha fracasado.
+        </p>
+        <div class="go-score-box">
+            <div class="go-score-label">MUESTRAS RECOLECTADAS</div>
+            <div class="go-score-value" id="go-score-display">0 / 5</div>
+        </div>
+        <button class="retry-btn" id="btn-retry">REINTENTAR</button>
+    </div>
+
+    <!-- ── SCRIPTS ──────────────────────────────────────────────── -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+    <script type="module" src="main.js"></script>
+
+    <script>
+        /* ── Game Over overlay controller ── */
+        const goScreen   = document.getElementById('game-over-screen');
+        const goScore    = document.getElementById('go-score-display');
+        const retryBtn   = document.getElementById('btn-retry');
+
+        // main.js dispatches this event when time runs out
+        window.addEventListener('gameover', (e) => {
+            const { score = 0, total = 5 } = e.detail ?? {};
+            goScore.textContent = `${score} / ${total}`;
+            goScreen.classList.add('visible');
+        });
+
+        retryBtn.addEventListener('click', () => location.reload());
+    </script>
+</body>
+</html>
